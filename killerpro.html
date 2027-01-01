@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070c11">
+<title>KillerPro Bot</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; padding:16px; background:#05080b; font-family:Inter,system-ui,-apple-system,sans-serif; display:flex; justify-content:center; }
+  #app { width:460px; max-width:100%; background:#070c11; border:1px solid #16222e; border-radius:20px; padding:12px; color:#e7eef6; font-size:13px; }
+  .card { background:#0f1720; border:1px solid #1b2836; border-radius:13px; padding:11px; }
+  .muted { color:#8699ab; font-size:11px; }
+  .hd { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .logo { display:flex; align-items:center; gap:9px; }
+  .mark { width:32px; height:32px; border-radius:9px; background:#0f2b1f; border:1px solid #1d6b47; display:grid; place-items:center; }
+  .brand { font-size:16px; font-weight:700; letter-spacing:-.4px; }
+  .brand span { color:#22c55e; }
+  .sub { font-size:9.5px; color:#7d90a3; letter-spacing:.06em; text-transform:uppercase; }
+  .pill { font-size:10px; padding:4px 9px; border-radius:999px; border:1px solid #24333f; color:#8699ab; white-space:nowrap; }
+  .pill.ok { color:#34d399; border-color:#1d6b47; background:#0c2419; }
+  .pill.virt { color:#fbbf24; border-color:#6b5220; background:#241d0c; }
+  .pill.live { color:#f472b6; border-color:#6b2046; background:#240c19; }
+  .icon { width:30px; height:30px; border-radius:8px; border:1px solid #24333f; background:#0f1720; color:#b9c8d6; display:grid; place-items:center; cursor:pointer; font-size:13px; }
+  .row { display:flex; align-items:center; gap:7px; }
+  .between { justify-content:space-between; }
+  select, input, button { font-family:inherit; font-size:12px; border-radius:8px; }
+  select, input { background:#0b131b; color:#e7eef6; border:1px solid #1b2836; padding:8px 9px; }
+  select { width:100%; }
+  button { border:none; padding:9px 12px; cursor:pointer; background:#17232f; color:#d5e2ee; font-weight:500; }
+  button:disabled { opacity:.38; cursor:default; }
+  .price { background:#0b131b; border:1px solid #1b2836; border-radius:8px; padding:8px 10px; font-family:ui-monospace,Menlo,monospace; font-size:13px; min-width:82px; text-align:right; }
+  .chips { display:flex; gap:5px; flex-wrap:wrap; }
+  .chip { padding:5px 10px; border-radius:999px; background:#0b131b; border:1px solid #1b2836; color:#8699ab; font-size:11px; cursor:pointer; white-space:nowrap; }
+  .chip.on { background:#163a29; border-color:#1d6b47; color:#6ee7a8; font-weight:600; }
+  .strip { display:flex; gap:4px; flex-wrap:wrap; }
+  .d { width:23px; height:28px; border-radius:6px; background:#16232f; display:grid; place-items:center; font-family:ui-monospace,Menlo,monospace; font-size:12px; color:#a9bccd; }
+  .d.last { background:#22c55e; color:#04120b; font-weight:700; }
+  .d.hit { background:#3b82f6; color:#04120b; font-weight:700; }
+  .trig { border-radius:14px; padding:12px; border:1px solid #1b2836; background:#0c141c; }
+  .trig.wait { background:#101a2a; border-color:#1e4a7a; }
+  .trig.hot { background:#241318; border-color:#6b2a35; }
+  .lbl { font-size:9px; letter-spacing:.13em; text-transform:uppercase; color:#8699ab; }
+  .act { font-size:16px; font-weight:700; margin-top:3px; }
+  .big { font-size:56px; font-weight:700; line-height:.95; font-family:ui-monospace,Menlo,monospace; }
+  .cd { height:6px; background:#16232f; border-radius:4px; overflow:hidden; margin-top:8px; }
+  .cd-fill { height:100%; width:0%; background:#22c55e; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; }
+  .stat { background:#0b131b; border:1px solid #1b2836; border-radius:8px; padding:7px; text-align:center; }
+  .stat b { display:block; font-size:14px; font-weight:700; margin-top:2px; }
+  .w { color:#34d399; } .l { color:#f87171; }
+  table { width:100%; border-collapse:collapse; font-size:10.5px; }
+  th, td { text-align:left; padding:4px 3px; border-bottom:1px solid #16222e; }
+  th { color:#7d90a3; font-weight:500; }
+  .box { max-height:160px; overflow:auto; }
+  .note { font-size:10.5px; color:#8699ab; line-height:1.45; margin-top:5px; }
+  .sep { height:1px; background:#16222e; margin:9px 0; }
+  .kv { display:flex; justify-content:space-between; padding:3px 0; font-size:11px; }
+  .kv span:first-child { color:#8699ab; }
+  input[type=range] { width:100%; accent-color:#22c55e; }
+  .dots { display:flex; gap:3px; flex-wrap:wrap; }
+  .dot { width:8px; height:8px; border-radius:2px; background:#24333f; }
+  .dot.w { background:#16a34a; } .dot.l { background:#ef4444; } .dot.cur { background:#3b82f6; }
+  .mainbtn { font-size:15px; font-weight:700; padding:14px; width:100%; border-radius:10px; color:#04120b; background:#22c55e; }
+  .stopbtn { font-size:13px; padding:14px; width:100%; border-radius:10px; background:#2a1519; color:#f87171; border:1px solid #5c2229; }
+  .sheet { border:1px solid #1d6b47; background:#0b1f16; border-radius:12px; padding:11px; margin-top:8px; display:none; }
+  .sheet.on { display:block; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+  .cold { color:#7dd3fc; } .hot { color:#fca5a5; }
+  .diag { font-size:10px; color:#7d90a3; margin-top:4px; }
+  .diag.bad { color:#fca5a5; }
+  .diag.good { color:#6ee7a8; }
+  .acc { border:1px solid #24333f; background:#0b131b; border-radius:10px; padding:10px; margin-top:6px; cursor:pointer; }
+  .acc.virt { border-color:#6b5220; }
+  .acc.live { border-color:#6b2046; }
+  .acc b { font-family:ui-monospace,Menlo,monospace; }
+  .login { background:#ff444f; color:#fff; font-weight:700; font-size:15px; padding:15px; width:100%; border-radius:10px; }
+  .warn { border:1px solid #6b5220; background:#241d0c; border-radius:10px; padding:10px; margin-top:8px; display:none; }
+  .warn.on { display:block; }
+  .steps { font-size:10.5px; color:#e6d9b8; line-height:1.6; margin-top:6px; }
+  .tokbtn { width:100%; margin-top:7px; background:#b45309; color:#fff; font-weight:700; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hd">
+    <div class="logo">
+      <div class="mark"><svg width="18" height="18" viewBox="0 0 20 20" role="img" aria-label="KillerPro">
+        <path d="M4 2h3.2v6.1L12.6 2h4L10.4 9.4 17 18h-4.1l-4.6-6.3-1.1 1.3V18H4z" fill="#22c55e"/></svg></div>
+      <div><div class="brand">Killer<span>Pro</span></div><div class="sub">differs bot · v13</div></div>
+    </div>
+    <div class="row"><span id="who" class="pill">desligado</span><button id="reconnect" class="icon" title="Atualizar">↻</button></div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="row"><select id="market"></select><div id="price" class="price">–</div></div>
+    <div class="row between" style="margin-top:6px"><span class="muted" id="rate">0.0 t/s</span><span class="muted" id="feed">feed local</span></div>
+    <div class="row between" style="margin-top:8px">
+      <span class="muted">Janela</span>
+      <div class="chips"><span class="chip on" data-w="100">100</span><span class="chip" data-w="500">500</span><span class="chip" data-w="1000">1000</span></div>
+    </div>
+    <div class="row between" style="margin-top:7px">
+      <span class="muted">Duração do contrato</span>
+      <div class="chips"><span class="chip on" data-dur="1">1 tick</span><span class="chip" data-dur="2">2 ticks</span><span class="chip" data-dur="3">3 ticks</span></div>
+    </div>
+  </div>
+
+  <div class="strip" id="strip" style="margin-top:8px"></div>
+
+  <div id="trig" class="trig" style="margin-top:8px">
+    <div class="row between"><span class="lbl">Dígito a evitar · differs</span><span id="cdTxt" class="muted">–</span></div>
+    <div class="row between" style="margin-top:4px; align-items:flex-end">
+      <div><div class="lbl">alvo</div><div class="big" id="target">–</div></div>
+      <div style="text-align:right">
+        <div class="lbl">prob. do alvo</div>
+        <div id="pModel" style="font-size:22px; font-weight:700">–</div>
+        <div class="muted">base 90% · be <span id="pBe">–</span></div>
+        <div id="coldTxt" class="muted">–</div>
+      </div>
+    </div>
+    <div class="cd"><div id="cdFill" class="cd-fill"></div></div>
+    <div class="act" id="actLine">pronto</div>
+    <div class="note" id="why">O bot espera o alvo sair para a primeira entrada e depois entra em todos os ticks.</div>
+    <div class="row between" style="margin-top:7px">
+      <span class="muted">alvo mantido</span><span class="muted" id="chainTxt">0</span>
+      <button id="swap" style="font-size:10px; padding:4px 8px">trocar já</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:8px">
+    <div class="row between"><span class="muted">Série</span><span class="muted" id="serTxt">0 / 5</span></div>
+    <div class="dots" id="dots" style="margin-top:5px"></div>
+    <div class="grid3" style="margin-top:7px">
+      <div class="stat"><span class="muted">Stake</span><b id="curStake">0.35</b></div>
+      <div class="stat"><span class="muted">Lucro</span><b id="curProfit">0.00</b></div>
+      <div class="stat"><span class="muted">Abertas</span><b id="curOpen">0</b></div>
+    </div>
+    <div class="note" id="projNote">Projeção: 5 entradas em bola de neve.</div>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="muted" id="sheetBody">–</div>
+    <div class="row" style="margin-top:8px">
+      <button id="confirmStart" style="flex:1; background:#22c55e; color:#04120b; font-weight:700">Confirmar início</button>
+      <button id="cancelSheet" style="width:84px">Voltar</button>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:8px">
+    <button id="permit" class="mainbtn">Permitir entrada</button>
+    <button id="cancel" class="stopbtn" style="width:92px">Parar</button>
+  </div>
+
+  <div class="card" style="margin-top:9px">
+    <div class="row between"><span class="muted">Entradas na série</span><span class="muted" id="nTxt">5</span></div>
+    <input id="nEntries" type="range" min="1" max="50" step="1" value="5">
+    <div class="sep"></div>
+    <div class="row between"><span class="muted">Alvo</span><div class="chips"><span class="chip on" data-sticky="on">manter enquanto frio</span><span class="chip" data-sticky="off">trocar sempre</span></div></div>
+    <div class="row between" style="margin-top:7px"><span class="muted">Limite de frio</span><span class="muted" id="coldT">9.7%</span></div>
+    <input id="coldLimit" type="range" min="9.0" max="10.0" step="0.1" value="9.7">
+    <div class="sep"></div>
+    <div class="grid2">
+      <div><span class="muted">Stake inicial (mín. 0.35)</span><input id="stake0" type="number" min="0.35" step="0.01" value="0.35" style="width:100%; margin-top:4px"></div>
+      <div><span class="muted">Stop loss</span><input id="stop" type="number" min="0" step="1" value="5" style="width:100%; margin-top:4px"></div>
+      <div><span class="muted">Take profit</span><input id="tp" type="number" min="0" step="1" value="5" style="width:100%; margin-top:4px"></div>
+      <div><span class="muted">Espera máx. do alvo</span><input id="maxWait" type="number" min="5" step="5" value="30" style="width:100%; margin-top:4px"></div>
+    </div>
+    <div class="sep"></div>
+    <div class="row between"><span class="muted">Bola de neve (stake + lucro)</span><div class="chips"><span class="chip on" data-snow="on">on</span><span class="chip" data-snow="off">off</span></div></div>
+    <div class="row between" style="margin-top:6px"><span class="muted">Parar na falha</span><div class="chips"><span class="chip on" data-stoploss="on">sim</span><span class="chip" data-stoploss="off">não</span></div></div>
+    <div class="row between" style="margin-top:6px"><span class="muted">Som</span><div class="chips"><span class="chip" data-snd="off">off</span><span class="chip on" data-snd="on">on</span></div></div>
+  </div>
+
+  <div class="card" style="margin-top:9px">
+    <div class="muted">Conta Deriv</div>
+    <button id="login" class="login" style="margin-top:7px">Entrar com a Deriv</button>
+    <div class="note">Entras na página oficial e voltas aqui para escolher demo ou real.</div>
+    <div class="diag" id="diag">Sessão não iniciada.</div>
+
+    <div id="accBlock" style="display:none">
+      <div class="sep"></div>
+      <div class="muted">Toca na conta que queres usar</div>
+      <div id="accList"></div>
+    </div>
+
+    <div class="warn" id="fallback">
+      <div class="muted" style="color:#fbbf24" id="fbTitle">A Deriv não aceitou o regresso automático.</div>
+      <div class="steps">
+        1. Toca no botão laranja abaixo e abre a página de tokens da Deriv.<br>
+        2. No campo nome escreve <b>killerpro</b>.<br>
+        3. Escolhe uma expiração.<br>
+        4. Marca <b>Negociação</b>.<br>
+        5. Cria, copia o token e cola no campo aqui em baixo.
+      </div>
+      <button class="tokbtn" id="tokPage">Abrir página de tokens da Deriv</button>
+      <input id="token" type="password" placeholder="cola o token aqui" style="width:100%; margin-top:7px">
+      <button id="conn" style="width:100%; margin-top:6px; background:#22c55e; color:#04120b; font-weight:700">Ligar com token</button>
+    </div>
+
+    <div id="realBlock" style="display:none">
+      <div class="sep"></div>
+      <div class="muted">Confirmação de conta real</div>
+      <div class="kv" style="margin-top:5px"><span>Conta</span><span id="realId">–</span></div>
+      <div class="kv"><span>Moeda</span><span id="realCur">–</span></div>
+      <div class="kv"><span>Saldo</span><span id="realBal">–</span></div>
+      <label class="row muted" style="margin-top:6px"><input id="realOk" type="checkbox" style="width:auto"> li os dados e quero operar nesta conta real</label>
+      <button id="realArm" style="width:100%; margin-top:6px; background:#f472b6; color:#240c19; font-weight:700" disabled>Desbloquear ordens reais</button>
+      <div class="note" id="realState">Bloqueado.</div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="kv"><span>Saldo</span><span id="bal">–</span></div>
+    <div class="kv"><span>Sessão</span><span id="pl">0.00</span></div>
+    <div class="kv"><span>Breakeven</span><span id="payNote">91.7%</span></div>
+    <div class="row" style="margin-top:7px">
+      <button id="logout" style="flex:1">Terminar sessão</button>
+      <button id="save" style="flex:1; background:#1d4ed8; color:#fff; font-weight:600">Guardar .html</button>
+    </div>
+    <button id="advBtn" style="width:100%; margin-top:7px; font-size:11px">Configuração avançada</button>
+    <div id="adv" style="display:none">
+      <div class="sep"></div>
+      <div class="row between"><span class="muted">app_id OAuth</span><input id="appid" type="text" style="width:140px"></div>
+      <div class="row between" style="margin-top:6px"><span class="muted">redirect URI</span></div>
+      <input id="redirect" type="text" style="width:100%; margin-top:4px; font-size:11px">
+      <div class="note">Já vem preenchido. Só mexe se mudares de endereço.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:8px">
+    <div class="row between"><span class="muted">Registo</span><span class="row"><button id="csv" style="font-size:10px; padding:4px 8px">CSV</button><button id="reset" style="font-size:10px; padding:4px 8px">Limpar</button></span></div>
+    <div class="box" style="margin-top:5px">
+      <table><thead><tr><th>Hora</th><th>Modo</th><th>Alvo</th><th>Díg.</th><th>Stake</th><th>Res.</th></tr></thead><tbody id="log"></tbody></table>
+    </div>
+    <div class="grid3" style="margin-top:7px">
+      <div class="stat"><span class="muted">Acertos</span><b id="sW">0</b></div>
+      <div class="stat"><span class="muted">Falhas</span><b id="sL">0</b></div>
+      <div class="stat"><span class="muted">Séries</span><b id="sS">0</b></div>
+    </div>
+    <div class="note" id="verdict">Sem amostra.</div>
+  </div>
+</div>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const APP_ID_DEFAULT = '35oexAgS1IanNFHpDQarS';
+  const REDIRECT_DEFAULT = 'https://killerpro-bot.netlify.app/killerpro.html';
+  const WANT = [['R_10','V10'],['R_15','V15'],['R_25','V25'],['R_30','V30'],['R_50','V50'],['R_75','V75'],['R_90','V90'],['R_100','V100'],
+    ['1HZ10V','V10 1s'],['1HZ15V','V15 1s'],['1HZ25V','V25 1s'],['1HZ30V','V30 1s'],['1HZ50V','V50 1s'],
+    ['1HZ75V','V75 1s'],['1HZ90V','V90 1s'],['1HZ100V','V100 1s'],['1HZ150V','V150 1s'],['1HZ200V','V200 1s']];
+
+  const S = { ws:null, authed:false, cur:'USD', virtual:false, pending:{}, rid:0, digits:[], n:0,
+    lastTickAt:0, interval:2000, opens:[], win:0, loss:0, series:0, pl:0, log:[], sim:null,
+    winW:100, duration:1, sound:true, snow:true, stopOnLoss:true, sticky:true, scopes:[],
+    running:false, armed:false, needTrigger:false, target:null, waitTicks:0, entries:0, total:5,
+    stake:0.35, profit:0, sig:null, payout:1.09, tickTimes:[], chain:0, realArmed:false, done:[],
+    subbed:null, accounts:[] };
+  let firing = false;
+
+  const stake0 = () => Math.max(0.35, +$('stake0').value || 0.35);
+  const coldLimit = () => +$('coldLimit').value / 100;
+  const appId = () => ($('appid').value || APP_ID_DEFAULT).trim().replace(/[^A-Za-z0-9]/g, '') || APP_ID_DEFAULT;
+  const redirectUri = () => ($('redirect').value || REDIRECT_DEFAULT).trim();
+
+  function diag(t, cls){ const d = $('diag'); d.textContent = t; d.className = 'diag' + (cls ? ' ' + cls : ''); }
+
+  function login(){
+    if (location.protocol === 'file:') { diag('Login só funciona por https.', 'bad'); $('fallback').classList.add('on'); return; }
+    location.href = 'https://oauth.deriv.com/oauth2/authorize?app_id=' + encodeURIComponent(appId()) +
+      '&l=PT&brand=deriv&redirect_uri=' + encodeURIComponent(redirectUri());
+  }
+
+  function readCallback(){
+    const q = new URLSearchParams(location.search);
+    const list = [];
+    for (let i = 1; i <= 10; i++) {
+      const a = q.get('acct' + i), t = q.get('token' + i);
+      if (a && t) list.push({ acct:a, token:t, cur:q.get('cur' + i) || 'USD', virtual:/^V/i.test(a) });
+    }
+    const err = q.get('error') || q.get('error_description');
+    if (!list.length) {
+      if (err) { diag('A Deriv recusou: ' + decodeURIComponent(err), 'bad'); $('fallback').classList.add('on'); }
+      return false;
+    }
+    history.replaceState({}, '', location.pathname);
+    S.accounts = list;
+    const box = $('accList'); box.innerHTML = '';
+    list.forEach(a => {
+      const d = document.createElement('div');
+      d.className = 'acc ' + (a.virtual ? 'virt' : 'live');
+      d.innerHTML = '<div class="row between"><b>' + a.acct + '</b><span class="pill ' + (a.virtual ? 'virt' : 'live') + '">' +
+        (a.virtual ? 'DEMO' : 'REAL') + '</span></div><div class="muted">' + a.cur + ' · tocar para usar</div>';
+      d.onclick = () => { localStorage.setItem('kp_session', JSON.stringify(a)); $('accBlock').style.display = 'none'; connect(a.token); };
+      box.appendChild(d);
+    });
+    $('accBlock').style.display = 'block';
+    diag(list.length + ' conta(s) prontas. Escolhe uma.', 'good');
+    return true;
+  }
+
+  function api(p){
+    return new Promise((res, rej) => {
+      if (!S.ws || S.ws.readyState !== 1) return rej(new Error('sem ligação'));
+      const id = ++S.rid; S.pending[id] = { res, rej };
+      S.ws.send(JSON.stringify(Object.assign({ req_id:id }, p)));
+    });
+  }
+
+  function buildMarkets(){
+    const sel = $('market'); sel.innerHTML = '';
+    WANT.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
+    sel.value = 'R_100';
+  }
+
+  function connect(tok){
+    if (S.ws) { try { S.ws.close(); } catch(e){} }
+    try {
+      const ws = new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=' + appId());
+      S.ws = ws;
+      ws.onopen = async () => {
+        $('feed').textContent = 'feed ligado'; diag('Ligação aberta.', '');
+        subscribe();
+        if (tok) {
+          try { const r = await api({ authorize: tok }); onAuth(r.authorize); }
+          catch(e){
+            diag('Autorização recusada: ' + e.message, 'bad');
+            $('fallback').classList.add('on');
+            $('fbTitle').textContent = 'Token recusado: ' + e.message;
+          }
+        }
+      };
+      ws.onmessage = ev => {
+        const d = JSON.parse(ev.data);
+        if (d.req_id && S.pending[d.req_id]) {
+          const p = S.pending[d.req_id]; delete S.pending[d.req_id];
+          d.error ? p.rej(new Error(d.error.message)) : p.res(d); return;
+        }
+        if (d.msg_type === 'tick' && d.tick) onTick(d.tick);
+        if (d.msg_type === 'proposal_open_contract' && d.proposal_open_contract) onPoc(d.proposal_open_contract);
+        if (d.msg_type === 'balance' && d.balance) { $('bal').textContent = (+d.balance.balance).toFixed(2) + ' ' + S.cur; $('realBal').textContent = (+d.balance.balance).toFixed(2) + ' ' + S.cur; }
+      };
+      ws.onerror = () => { $('feed').textContent = 'sem rede · simulador'; startSim(); };
+      ws.onclose = () => { $('who').textContent = 'offline'; $('who').className = 'pill'; };
+    } catch(e){ diag('Falha: ' + e.message, 'bad'); startSim(); }
+  }
+
+  function subscribe(){
+    const sym = $('market').value || 'R_100';
+    S.interval = /1HZ/.test(sym) ? 1000 : 2000;
+    try {
+      if (S.subbed) S.ws.send(JSON.stringify({ forget_all:'ticks' }));
+      S.ws.send(JSON.stringify({ ticks:sym, subscribe:1 }));
+      S.subbed = sym; S.digits = []; S.n = 0;
+    } catch(e){ startSim(); }
+  }
+
+  function onAuth(a){
+    S.authed = true; S.cur = a.currency || 'USD'; S.virtual = !!a.is_virtual; S.scopes = a.scopes || [];
+    const canTrade = S.scopes.includes('trade');
+    $('bal').textContent = (+a.balance).toFixed(2) + ' ' + S.cur;
+    $('who').textContent = (S.virtual ? 'DEMO' : 'REAL') + ' ' + a.loginid;
+    $('who').className = 'pill ' + (S.virtual ? 'virt' : 'live');
+    $('fallback').classList.remove('on');
+    if (S.virtual) {
+      S.realArmed = true; $('realBlock').style.display = 'none';
+      diag('Conta ' + a.loginid + ' (demo) · ' + S.cur + ' · trading ' + (canTrade ? 'sim' : 'não'), canTrade ? 'good' : 'bad');
+      if (!canTrade) $('fallback').classList.add('on');
+    } else {
+      S.realArmed = false; $('realBlock').style.display = 'block';
+      $('realId').textContent = a.loginid; $('realCur').textContent = S.cur;
+      $('realBal').textContent = (+a.balance).toFixed(2) + ' ' + S.cur;
+      $('realOk').checked = false; $('realArm').disabled = true;
+      $('realState').textContent = canTrade ? 'Bloqueado. Confirma os dados acima.' : 'Token sem permissão de negociação.';
+      diag('Conta ' + a.loginid + ' (REAL) · ' + S.cur + ' · trading ' + (canTrade ? 'sim' : 'NÃO'), canTrade ? 'good' : 'bad');
+    }
+    api({ balance:1, subscribe:1 }).catch(()=>{});
+    refreshPay();
+  }
+
+  function startSim(){
+    if (S.sim) return;
+    S.interval = /1HZ/.test($('market').value || '') ? 1000 : 2000;
+    S.sim = setInterval(() => onTick({ quote:(Math.random()*1000).toFixed(2) }), S.interval);
+  }
+
+  function onTick(t){
+    const d = +Number(t.quote).toFixed(2).slice(-1);
+    S.lastTickAt = performance.now();
+    $('price').textContent = Number(t.quote).toFixed(2);
+    S.n++;
+    S.opens.filter(o => !o.real && o.resolveAt <= S.n).forEach(o => resolvePaper(o, d));
+    S.opens.filter(o => o.real && S.n - o.entryTick > S.duration + 8).forEach(o => {
+      S.opens = S.opens.filter(x => x !== o);
+      $('why').textContent = 'contrato sem resposta, retirado da fila.';
+    });
+    S.digits.push(d); if (S.digits.length > 1500) S.digits.shift();
+    S.tickTimes.push(S.lastTickAt);
+    S.tickTimes = S.tickTimes.filter(x => performance.now() - x < 5000);
+    const sig = compute();
+    S.sig = sig;
+    if (sig.ready && !S.running) S.target = sig.av;
+    paint(d, sig);
+    if (S.running) handleSeries(d, sig);
+  }
+
+  function compute(){
+    const w = Math.min(S.winW, S.digits.length);
+    if (w < 40) return { ready:false, w };
+    const prior = new Array(10).fill(0.1);
+    const freq = new Array(10).fill(0); let tw = 0;
+    for (let i = S.digits.length - w; i < S.digits.length; i++) {
+      const wt = Math.pow(0.9975, S.digits.length - 1 - i); freq[S.digits[i]] += wt; tw += wt;
+    }
+    const pFreq = freq.map(v => v / tw);
+    const trans = Array.from({ length:10 }, () => new Array(10).fill(0));
+    for (let i = S.digits.length - w; i < S.digits.length - 1; i++) trans[S.digits[i]][S.digits[i + 1]]++;
+    const row = trans[S.digits[S.digits.length - 1]], rs = row.reduce((a, b) => a + b, 0);
+    const pMark = row.map(v => (v + 1) / (rs + 10));
+    const gap = new Array(10).fill(w);
+    for (let i = S.digits.length - 1, k = 0; i >= 0 && k < w; i--, k++) if (gap[S.digits[i]] === w) gap[S.digits[i]] = k;
+    const gRaw = gap.map(g => Math.max(0.5, Math.min(2, g / 10)));
+    const gS = gRaw.reduce((a, b) => a + b, 0);
+    const pGap = gRaw.map(v => v / gS);
+    const mix = prior.map((v, k) => 0.45 * pFreq[k] + 0.30 * pMark[k] + 0.15 * pGap[k] + 0.10 * v);
+    const sum = mix.reduce((a, b) => a + b, 0);
+    const probs = mix.map(v => v / sum);
+    const order = probs.map((p, k) => [p, k]).sort((a, b) => a[0] - b[0]);
+    return { ready:true, w, probs, av:order[0][1], coldest3:order.slice(0, 3).map(x => x[1]),
+      pCond:1 - probs[order[0][1]], be:1 / S.payout };
+  }
+
+  const isCold = (d, sig) => d !== null && d !== undefined && sig.probs[d] <= coldLimit() && sig.coldest3.includes(d);
+
+  function handleSeries(d, sig){
+    if (firing || S.opens.length >= S.duration) return;
+    if (S.sticky && S.target !== null && !isCold(S.target, sig)) swapTarget(sig, 'aqueceu');
+    else if (S.sticky && S.waitTicks > +$('maxWait').value * 3) swapTarget(sig, 'demasiada espera');
+    if (S.needTrigger) {
+      if (d !== S.target) { S.waitTicks++; return; }
+      S.needTrigger = false;
+    }
+    fire();
+  }
+
+  function swapTarget(sig, reason){
+    const old = S.target;
+    S.target = sig.av; S.waitTicks = 0; S.chain = 0;
+    if (old !== null && old !== S.target) $('why').textContent = 'Alvo trocado ' + old + ' → ' + S.target + ' (' + reason + ').';
+  }
+
+  async function fire(){
+    if (firing) return;
+    firing = true;
+    const amt = Math.max(0.35, +S.stake.toFixed(2));
+    const o = { d:S.target, stake:amt, real:false, resolveAt:S.n + S.duration, entryTick:S.n };
+    S.entries++; S.chain++;
+    renderSeries();
+    if (!S.authed) { S.opens.push(o); firing = false; return; }
+    try {
+      const p = await api({ proposal:1, amount:amt, basis:'stake', contract_type:'DIGITDIFF', currency:S.cur,
+        duration:S.duration, duration_unit:'t', symbol:$('market').value, barrier:String(S.target) });
+      S.payout = p.proposal.payout / p.proposal.ask_price;
+      const b = await api({ buy:p.proposal.id, price:p.proposal.ask_price });
+      o.real = true; o.id = b.buy.contract_id;
+      S.opens.push(o);
+      await api({ proposal_open_contract:1, contract_id:b.buy.contract_id, subscribe:1 }).catch(()=>{});
+    } catch(e){ $('why').textContent = 'ordem falhou: ' + e.message; }
+    firing = false;
+  }
+
+  function resolvePaper(o, dig){
+    S.opens = S.opens.filter(x => x !== o);
+    book(dig !== o.d, dig !== o.d ? o.stake * (S.payout - 1) : -o.stake, dig, o);
+  }
+  function onPoc(p){
+    const o = S.opens.find(x => x.id === p.contract_id);
+    if (!o || !p.is_sold) return;
+    S.opens = S.opens.filter(x => x !== o);
+    book(p.profit > 0, p.profit, p.exit_tick ? +String(p.exit_tick).slice(-1) : '–', o);
+  }
+
+  function book(win, pl, dig, o){
+    S.pl += pl; S.profit += pl;
+    win ? S.win++ : S.loss++;
+    S.done.push(win ? 'w' : 'l'); if (S.done.length > 200) S.done.shift();
+    if (win && S.snow) S.stake = +(S.stake + Math.max(0, pl)).toFixed(2);
+    $('sW').textContent = S.win; $('sL').textContent = S.loss;
+    $('pl').textContent = (S.pl >= 0 ? '+' : '') + S.pl.toFixed(2) + ' ' + S.cur;
+    $('pl').className = S.pl > 0 ? 'w' : (S.pl < 0 ? 'l' : '');
+    const n = S.win + S.loss;
+    $('verdict').textContent = n < 20 ? 'Amostra pequena (' + n + ').'
+      : (S.win / n * 100 > 100 / S.payout ? 'Acima do breakeven.' : 'Abaixo do breakeven: acerto alto não paga sozinho.');
+    S.log.unshift({ t:new Date(), d:o.d, dig, stake:o.stake, pl, mode:S.authed ? (S.virtual ? 'demo' : 'REAL') : 'papel' });
+    if (S.log.length > 150) S.log.pop();
+    $('log').innerHTML = S.log.slice(0, 40).map(r =>
+      '<tr><td>' + r.t.toTimeString().slice(0,8) + '</td><td>' + r.mode + '</td><td>' + r.d + '</td><td>' + r.dig +
+      '</td><td>' + r.stake.toFixed(2) + '</td><td class="' + (r.pl >= 0 ? 'w' : 'l') + '">' + (r.pl >= 0 ? '+' : '') + r.pl.toFixed(2) + '</td></tr>').join('');
+    if (!S.running) { renderSeries(); return; }
+    if (+$('stop').value > 0 && S.pl <= -+$('stop').value) return finish('stop loss');
+    if (+$('tp').value > 0 && S.pl >= +$('tp').value) return finish('take profit');
+    if (!win && S.stopOnLoss) return finish('falhou');
+    if (S.entries >= S.total && S.opens.length === 0) return finish('série concluída');
+    renderSeries();
+  }
+
+  function planStakes(){
+    let s = stake0(), arr = [];
+    for (let i = 0; i < S.total; i++) { arr.push(s); s = s + s * (S.payout - 1); }
+    return arr;
+  }
+
+  function openSheet(){
+    if (!S.sig || !S.sig.ready) { $('why').textContent = 'Ainda sem amostra suficiente.'; return; }
+    if (S.authed && !S.virtual && !S.realArmed) { $('why').textContent = 'Desbloqueia primeiro as ordens reais.'; return; }
+    S.total = +$('nEntries').value;
+    const arr = planStakes(), total = arr.reduce((a, b) => a + b, 0);
+    const mode = S.authed ? (S.virtual ? 'DEMO' : 'REAL') : 'PAPEL';
+    const mk = $('market').selectedOptions[0] ? $('market').selectedOptions[0].textContent : $('market').value;
+    $('sheetBody').innerHTML = '<b>' + mode + '</b> · ' + mk +
+      '<br>alvo ' + S.sig.av + ' · duração ' + S.duration + ' tick(s) · janela ' + S.winW +
+      '<br>entradas ' + S.total + ' · stake ' + arr[0].toFixed(2) + ' → ' + arr[arr.length - 1].toFixed(2) +
+      '<br>exposição máxima ' + total.toFixed(2) + ' ' + S.cur;
+    $('sheet').classList.add('on');
+  }
+
+  function confirmStart(){
+    $('sheet').classList.remove('on');
+    S.total = +$('nEntries').value;
+    S.stake = stake0(); S.profit = 0; S.entries = 0; S.done = []; S.waitTicks = 0; S.chain = 0;
+    S.opens = []; S.running = true; S.armed = true; S.needTrigger = true; S.target = S.sig.av;
+    $('why').textContent = 'À espera que o dígito ' + S.target + ' saia para a primeira entrada.';
+    renderSeries();
+  }
+
+  function finish(reason){
+    S.running = false; S.armed = false; S.needTrigger = false; S.series++;
+    $('sS').textContent = S.series;
+    $('why').textContent = 'Série terminada: ' + reason + '.';
+    renderSeries();
+  }
+
+  function renderSeries(){
+    $('serTxt').textContent = S.entries + ' / ' + S.total;
+    $('curStake').textContent = Math.max(0.35, S.stake).toFixed(2);
+    $('curProfit').textContent = (S.profit >= 0 ? '+' : '') + S.profit.toFixed(2);
+    $('curOpen').textContent = S.opens.length;
+    $('chainTxt').textContent = S.chain;
+    const dots = $('dots'); dots.innerHTML = '';
+    for (let i = 0; i < Math.min(S.total, 60); i++) {
+      const s = document.createElement('span');
+      s.className = 'dot ' + (S.done[i] || (i === S.entries && S.running ? 'cur' : ''));
+      dots.appendChild(s);
+    }
+    $('permit').textContent = S.running ? 'Série ' + S.entries + '/' + S.total + ' · a correr' : 'Permitir entrada';
+    $('permit').disabled = S.running;
+    const arr = planStakes();
+    $('projNote').textContent = 'Projeção se ganhar tudo: +' + (arr.reduce((a, b) => a + b, 0) * (S.payout - 1)).toFixed(2) +
+      ' · stake final ' + arr[arr.length - 1].toFixed(2) + ' · exposição ' + arr.reduce((a, b) => a + b, 0).toFixed(2);
+  }
+
+  function paint(d, sig){
+    const strip = $('strip'); strip.innerHTML = '';
+    S.digits.slice(-11).forEach((x, i, a) => {
+      const s = document.createElement('span');
+      s.className = 'd' + (i === a.length - 1 ? ' last' : (x === S.target ? ' hit' : ''));
+      s.textContent = x; strip.appendChild(s);
+    });
+    if (!sig.ready) { $('target').textContent = S.target === null ? '–' : S.target; $('pModel').textContent = '–'; $('coldTxt').textContent = 'a recolher'; return; }
+    const tg = S.target === null ? sig.av : S.target;
+    $('target').textContent = tg;
+    $('pModel').textContent = (sig.probs[tg] * 100).toFixed(1) + '%';
+    $('pBe').textContent = (sig.be * 100).toFixed(1) + '%';
+    const cold = isCold(tg, sig);
+    $('coldTxt').innerHTML = cold ? '<span class="cold">frio · mantém-se</span>' : '<span class="hot">aqueceu · troca</span>';
+    $('trig').className = 'trig ' + (S.running ? (S.needTrigger ? 'wait' : (cold ? 'wait' : 'hot')) : '');
+    $('actLine').textContent = S.opens.length ? 'em jogo · ' + S.opens.length + ' aberta(s)'
+      : (S.running ? (S.needTrigger ? 'à espera de ' + S.target + ' · ' + S.waitTicks + '/' + $('maxWait').value : 'a entrar') : 'pronto');
+    if (S.running && S.needTrigger) $('why').textContent = 'Só entra quando o dígito ' + S.target + ' sair. Depois entra em todos os ticks.';
+  }
+
+  async function refreshPay(){
+    if (!S.authed) { $('payNote').textContent = (100 / (1.09 - (S.duration - 1) * 0.005)).toFixed(1) + '% (est.)'; return; }
+    try {
+      const p = await api({ proposal:1, amount:stake0(), basis:'stake', contract_type:'DIGITDIFF', currency:S.cur,
+        duration:S.duration, duration_unit:'t', symbol:$('market').value, barrier:String(S.sig && S.sig.ready ? S.sig.av : 5) });
+      S.payout = p.proposal.payout / p.proposal.ask_price;
+      $('payNote').textContent = (100 / S.payout).toFixed(1) + '%';
+    } catch(e){ $('payNote').textContent = 'indisponível'; }
+  }
+
+  let ctx;
+  function beep(){
+    if (!S.sound) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 760; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(.1, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .15);
+      o.start(); o.stop(ctx.currentTime + .16);
+    } catch(e){}
+  }
+
+  setInterval(() => {
+    const rem = Math.max(0, S.interval - (performance.now() - S.lastTickAt));
+    $('cdFill').style.width = (100 * (1 - rem / S.interval)) + '%';
+    $('cdTxt').textContent = S.lastTickAt ? (rem / 1000).toFixed(1) + 's' : '–';
+    $('rate').textContent = (S.tickTimes.length / 5).toFixed(1) + ' t/s';
+  }, 90);
+  setInterval(() => { if (!S.lastTickAt && !S.sim) startSim(); }, 4000);
+
+  document.querySelectorAll('[data-w]').forEach(c => c.onclick = () => { S.winW = +c.dataset.w; document.querySelectorAll('[data-w]').forEach(x => x.classList.toggle('on', x === c)); });
+  document.querySelectorAll('[data-dur]').forEach(c => c.onclick = () => {
+    S.duration = +c.dataset.dur; document.querySelectorAll('[data-dur]').forEach(x => x.classList.toggle('on', x === c));
+    refreshPay(); renderSeries();
+  });
+  document.querySelectorAll('[data-snd]').forEach(c => c.onclick = () => { S.sound = c.dataset.snd === 'on'; document.querySelectorAll('[data-snd]').forEach(x => x.classList.toggle('on', x === c)); });
+  document.querySelectorAll('[data-snow]').forEach(c => c.onclick = () => { S.snow = c.dataset.snow === 'on'; document.querySelectorAll('[data-snow]').forEach(x => x.classList.toggle('on', x === c)); });
+  document.querySelectorAll('[data-stoploss]').forEach(c => c.onclick = () => { S.stopOnLoss = c.dataset.stoploss === 'on'; document.querySelectorAll('[data-stoploss]').forEach(x => x.classList.toggle('on', x === c)); });
+  document.querySelectorAll('[data-sticky]').forEach(c => c.onclick = () => { S.sticky = c.dataset.sticky === 'on'; document.querySelectorAll('[data-sticky]').forEach(x => x.classList.toggle('on', x === c)); });
+
+  $('coldLimit').oninput = () => { $('coldT').textContent = (+$('coldLimit').value).toFixed(1) + '%'; };
+  $('swap').onclick = () => { if (S.sig && S.sig.ready) { swapTarget(S.sig, 'manual'); paint(S.digits[S.digits.length - 1], S.sig); } };
+  $('permit').onclick = openSheet;
+  $('confirmStart').onclick = () => { confirmStart(); beep(); };
+  $('cancelSheet').onclick = () => $('sheet').classList.remove('on');
+  $('cancel').onclick = () => { if (S.running) finish('cancelada'); };
+  $('nEntries').oninput = () => { $('nTxt').textContent = $('nEntries').value; if (!S.running) { S.total = +$('nEntries').value; renderSeries(); } };
+  $('stake0').onchange = () => { if (!S.running) { S.stake = stake0(); renderSeries(); refreshPay(); } };
+  $('realOk').onchange = () => { $('realArm').disabled = !$('realOk').checked || !S.scopes.includes('trade'); };
+  $('realArm').onclick = () => {
+    if (!S.scopes.includes('trade')) { $('realState').textContent = 'Sem permissão de negociação nesta conta.'; return; }
+    S.realArmed = true; $('realState').textContent = 'Desbloqueado para esta sessão.';
+  };
+  $('login').onclick = login;
+  $('tokPage').onclick = () => window.open('https://home.deriv.com/dashboard/api-token', '_blank');
+  $('logout').onclick = () => {
+    localStorage.removeItem('kp_session');
+    S.authed = false; S.realArmed = false;
+    $('who').textContent = 'desligado'; $('who').className = 'pill';
+    $('realBlock').style.display = 'none'; $('bal').textContent = '–';
+    diag('Sessão terminada.', '');
+  };
+  $('save').onclick = () => {
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type:'text/html;charset=utf-8' }));
+      a.download = 'killerpro.html'; a.click();
+    } catch(e){}
+  };
+  $('advBtn').onclick = () => { const a = $('adv'); a.style.display = a.style.display === 'none' ? 'block' : 'none'; };
+  $('appid').onchange = () => localStorage.setItem('kp_appid', appId());
+  $('redirect').onchange = () => localStorage.setItem('kp_redirect', redirectUri());
+  $('conn').onclick = () => { const t = $('token').value.trim(); if (t) connect(t); };
+  $('reconnect').onclick = () => { const s = JSON.parse(localStorage.getItem('kp_session') || 'null'); connect(s ? s.token : null); };
+  $('market').onchange = () => { if (S.ws && S.ws.readyState === 1) subscribe(); refreshPay(); };
+  $('reset').onclick = () => {
+    S.win = S.loss = 0; S.series = 0; S.pl = 0; S.log = []; S.done = []; S.entries = 0; S.profit = 0; S.chain = 0;
+    ['sW','sL','sS'].forEach(i => $(i).textContent = '0'); $('pl').textContent = '0.00';
+    $('verdict').textContent = 'Sem amostra.'; $('log').innerHTML = ''; renderSeries();
+  };
+  $('csv').onclick = () => {
+    const rows = [['hora','modo','alvo','digito','stake','pl']].concat(S.log.slice().reverse().map(r =>
+      [r.t.toISOString(), r.mode, r.d, r.dig, r.stake, r.pl.toFixed(2)])).map(r => r.join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([rows], { type:'text/csv' })); a.download = 'killerpro_bot.csv'; a.click();
+  };
+
+  buildMarkets();
+  $('appid').value = localStorage.getItem('kp_appid') || APP_ID_DEFAULT;
+  $('redirect').value = localStorage.getItem('kp_redirect') || REDIRECT_DEFAULT;
+  S.total = 5; S.stake = 0.35;
+  renderSeries();
+
+  if (!readCallback()) {
+    const s = JSON.parse(localStorage.getItem('kp_session') || 'null');
+    if (s && s.token) { diag('A retomar sessão ' + s.acct + '…', ''); connect(s.token); }
+    else connect(null);
+  }
+})();
+</script>
+</body>
+</html>
